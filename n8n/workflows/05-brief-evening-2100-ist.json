@@ -1,0 +1,40 @@
+{
+  "name": "DevPilot 05 — Evening Brief (21:00 IST)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 21 * * *" }]
+        }
+      },
+      "name": "Daily 21:00 IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$vars.DEVPILOT_BACKEND_URL}}/api/internal/jobs/evening_report",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Internal-Secret", "value": "={{$vars.DEVPILOT_INTERNAL_SECRET}}" },
+            { "name": "X-Idempotency-Key", "value": "=evening_report:{{$now.setZone('Asia/Kolkata').toISODate()}}" }
+          ]
+        },
+        "options": { "retry": { "maxTries": 3, "waitBetweenTries": 5000 } }
+      },
+      "name": "Trigger Evening Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Daily 21:00 IST": {
+      "main": [[{ "node": "Trigger Evening Report", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "timezone": "Asia/Kolkata" }
+}
