@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix backend ci && npm --prefix frontend ci",
+  "buildCommand": "npm --prefix backend run build && npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 300
+    }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/((?!api/|assets/|favicon\\.ico).*)", "destination": "/index.html" }
+  ],
+  "schedules": {
+    "morning-report": {
+      "schedule": "0 9 * * *",
+      "timezone": "Asia/Kolkata",
+      "path": "/api/internal/jobs/morning_report",
+      "requestMethod": "POST"
+    },
+    "evening-report": {
+      "schedule": "0 21 * * *",
+      "timezone": "Asia/Kolkata",
+      "path": "/api/internal/jobs/evening_report",
+      "requestMethod": "POST"
+    }
+  }
+}

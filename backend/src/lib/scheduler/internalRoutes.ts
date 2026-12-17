@@ -11,7 +11,10 @@ export const internalSchedulerRouter = Router();
 
 internalSchedulerRouter.use((req, res, next) => {
   const token = req.header('x-internal-secret') || req.header('authorization')?.replace(/^Bearer\s+/i, '');
-  if (!token || token !== env.INTERNAL_API_SECRET) {
+  const cronSecret = process.env.CRON_SECRET;
+  const valid =
+    Boolean(token) && (token === env.INTERNAL_API_SECRET || (Boolean(cronSecret) && token === cronSecret));
+  if (!valid) {
     res.status(401).json({ error: 'Unauthorized internal automation trigger' });
     return;
   }
